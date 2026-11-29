@@ -9,7 +9,7 @@ Description: Nova rule parser with grammar validation
 
 import re
 from typing import Dict, List
-from nova.core.rules import NovaRule, KeywordPattern, SemanticPattern, LLMPattern
+from nova.core.rules import NovaRule, KeywordPattern, SemanticPattern, LLMPattern, DEFAULT_LLM_THRESHOLD
 from nova.utils.logger import get_logger
 
 # Get logger for this module
@@ -274,7 +274,7 @@ class NovaParser:
             threshold_match = re.search(r'^"(.+)"\s*\(\s*([0-9.]+)\s*\)\s*$', value)
             pattern_only_match = re.search(r'^"(.+)"\s*$', value)
 
-            threshold = 0.6  # Default threshold for LLM
+            threshold = DEFAULT_LLM_THRESHOLD
 
             if threshold_match:
                 # Pattern with explicit threshold

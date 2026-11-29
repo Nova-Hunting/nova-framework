@@ -19,6 +19,7 @@ from nova.evaluators.llm._shared import (
     _get_shared_session,
     _get_cached_response,
     _cache_response,
+    _read_verdict,
     logger,
 )
 
@@ -168,8 +169,7 @@ class GroqEvaluator(LLMEvaluator):
             # Parse the JSON response
             try:
                 evaluation = json.loads(content)
-                matched = bool(evaluation.get("matched", False))
-                confidence = max(0.0, min(1.0, float(evaluation.get("confidence", 0.0))))
+                matched, confidence = _read_verdict(evaluation)
 
                 # Add additional info to the result
                 evaluation["model"] = self.model
@@ -188,8 +188,7 @@ class GroqEvaluator(LLMEvaluator):
                 if json_match:
                     try:
                         evaluation = json.loads(json_match.group())
-                        matched = bool(evaluation.get("matched", False))
-                        confidence = max(0.0, min(1.0, float(evaluation.get("confidence", 0.0))))
+                        matched, confidence = _read_verdict(evaluation)
                         evaluation["model"] = self.model
                         evaluation["api_status"] = "success"
                         evaluation["evaluator_type"] = "groq"
@@ -295,8 +294,7 @@ class GroqEvaluator(LLMEvaluator):
                 # Parse the JSON response
                 try:
                     evaluation = json.loads(content)
-                    matched = bool(evaluation.get("matched", False))
-                    confidence = max(0.0, min(1.0, float(evaluation.get("confidence", 0.0))))
+                    matched, confidence = _read_verdict(evaluation)
 
                     # Add additional info to the result
                     evaluation["model"] = self.model

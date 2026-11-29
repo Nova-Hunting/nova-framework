@@ -103,14 +103,14 @@ def test_keyword_block_skips_models_but_flag_does_not(action, parallel):
     assert result.blocked == (action == Action.BLOCK)
 
 
-def test_llm_remains_independent_and_uses_temperature():
+def test_llm_remains_independent_and_applies_confidence_threshold():
     r = rule("llm.$scope and llm.$intent", extra='llm:\n$intent = "Suspicious?"(0.3)\n')
     evaluator = FixtureEvaluator()
     llm = Mock()
     llm.evaluate_prompt.return_value = (True, .9, {})
     matcher = NovaMatcher(r, llm_evaluator=llm, decision_config={"enabled": True}, decision_evaluator=evaluator)
     assert matcher.check_prompt("synthetic")["matched"]
-    assert llm.evaluate_prompt.call_args.kwargs == {"temperature": .3}
+    assert llm.evaluate_prompt.call_args.kwargs == {}
     # A deliberate skip leaves the rule incomplete; it is reported, not raised.
     skipped = matcher.check_prompt("synthetic", skip_llm=True)
     assert not skipped["matched"] and not skipped["evaluation_complete"]

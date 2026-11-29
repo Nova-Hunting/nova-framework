@@ -15,7 +15,7 @@ from typing import Dict, Optional, Tuple, Any, Union
 import requests
 
 from nova.evaluators.base import LLMEvaluator
-from nova.evaluators.llm._shared import _get_shared_session, logger
+from nova.evaluators.llm._shared import _get_shared_session, _read_verdict, logger
 
 
 class OllamaEvaluator(LLMEvaluator):
@@ -131,7 +131,8 @@ class OllamaEvaluator(LLMEvaluator):
 
         # Set default values
         matched = False
-        confidence = 0.5
+        confidence = 0.0
+        confidence_found = False
         reason = "Manually extracted from response"
 
         # Update with extracted values if found
@@ -150,6 +151,7 @@ class OllamaEvaluator(LLMEvaluator):
                 confidence = float(confidence_match.group(1))
                 if confidence < 0 or confidence > 1:
                     confidence = max(0, min(confidence, 1))  # Clamp to 0-1 range
+                confidence_found = True
                 self._debug_print(f"Found confidence = {confidence}")
             except ValueError:
                 pass
@@ -158,7 +160,7 @@ class OllamaEvaluator(LLMEvaluator):
             reason = reason_match.group(1)
             self._debug_print(f"Found reason = {reason}")
 
-        return {
+        extraction = {
             "matched": matched,
             "confidence": confidence,
             "reason": reason,
@@ -166,6 +168,10 @@ class OllamaEvaluator(LLMEvaluator):
             "extraction_method": "regex",
             "raw_content": content[:100] + ("..." if len(content) > 100 else "")
         }
+        if not confidence_found:
+            # No confidence in the text: let the matcher report it rather than guess one.
+            extraction["confidence_missing"] = True
+        return extraction
 
     def evaluate_prompt(self, prompt_template: str, text: str, temperature: float = 0.1) -> Tuple[bool, float, Dict[str, Any]]:
         """
@@ -237,8 +243,7 @@ class OllamaEvaluator(LLMEvaluator):
                         self._debug_print("Successfully parsed reconstructed content as JSON")
 
                         if "matched" in result_json:
-                            matched = bool(result_json.get("matched", False))
-                            confidence = float(result_json.get("confidence", 0.5))
+                            matched, confidence = _read_verdict(result_json)
 
                             result_json["model"] = self.model
                             result_json["api_status"] = "success"
@@ -268,8 +273,7 @@ class OllamaEvaluator(LLMEvaluator):
                             # Try to parse the content as JSON
                             content_json = json.loads(content)
                             if "matched" in content_json:
-                                matched = bool(content_json.get("matched", False))
-                                confidence = float(content_json.get("confidence", 0.5))
+                                matched, confidence = _read_verdict(content_json)
 
                                 content_json["model"] = self.model
                                 content_json["api_status"] = "success"

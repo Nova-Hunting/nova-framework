@@ -58,9 +58,16 @@ def test_mixed_llm_declarations_and_quantifier():
     assert set(result["matching_llm"]) == {"$quoted", "$yes", "$category", "$degree"}
     assert len(typed.calls) == 1
     assert typed.calls[0][1] == {"text": "input", "context": {"task": "test"}}
-    assert quoted.evaluate_prompt.call_args.kwargs == {"temperature": .3}
+    # The (0.3) on the quoted check is a confidence threshold, never a model setting.
+    assert quoted.evaluate_prompt.call_args.kwargs == {}
     quoted.evaluate_prompt.return_value = (False, .9, {})
     assert not matcher.check_prompt("input")["matched"]
+    # A yes below the threshold is a definite non-match, not an incomplete evaluation.
+    quoted.evaluate_prompt.return_value = (True, .2, {"reason": "unsure"})
+    unsure = matcher.check_prompt("input")
+    assert not unsure["matched"] and unsure["evaluation_complete"]
+    assert unsure["llm_scores"] == {"$quoted": .2}
+    assert unsure["debug"]["all_llm_details"]["$quoted"] == {"reason": "unsure", "threshold": .3}
 
 
 def test_same_variable_cannot_be_reused_between_quoted_and_typed_checks():

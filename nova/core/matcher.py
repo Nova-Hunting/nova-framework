@@ -448,12 +448,17 @@ class NovaMatcher:
             for key, pattern in self.rule.llms.items():
                 if key in needed_patterns['llm'] or 'llm' in needed_patterns['section_wildcards']:
                     try:
-                        # Note: pattern.threshold is used as LLM temperature (0.0=deterministic, 1.0=creative)
-                        # The LLM itself determines if the pattern matches; threshold controls response variability
-                        llm_temperature = pattern.threshold
-                        matched, confidence, details = self.llm_evaluator.evaluate_prompt(
-                            pattern.pattern, prompt, temperature=llm_temperature
+                        # The evaluator returns the model's raw verdict; the pattern matches only
+                        # when that verdict is a yes at or above the rule's confidence threshold.
+                        verdict, confidence, details = self.llm_evaluator.evaluate_prompt(
+                            pattern.pattern, prompt
                         )
+                        matched = pattern.is_match(verdict, confidence)
+                        if isinstance(details, dict):
+                            # Copy: the evaluator may hold this dict in its response cache.
+                            details = {**details, "threshold": pattern.threshold}
+                        if pattern.lacks_confidence(verdict, details):
+                            details["error"] = "LLM answered yes without a usable confidence to compare with the threshold"
                         all_llm_matches[key] = matched
                         all_llm_scores[key] = confidence
                         llm_matches[key] = matched

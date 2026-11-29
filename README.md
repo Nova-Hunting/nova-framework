@@ -48,6 +48,10 @@ rule RuleName
 }
 ```
 
+The number after a pattern is its threshold. A semantic pattern matches when the
+similarity score reaches it. An LLM pattern matches when the model answers yes with at
+least that confidence (default `0.6` when omitted); the value is not sent to the model.
+
 ## Installation
 
 ```bash

@@ -185,6 +185,62 @@ def _cache_response(prompt: str, text: str, model: str, temperature: float, matc
         })
 
 
+def _read_verdict(evaluation: Dict[str, Any]) -> Tuple[bool, float]:
+    """Read ``(matched, confidence)`` from a model's JSON answer.
+
+    Confidence is clamped to 0-1. When the model gave none, or one that is not a
+    number, the answer is flagged with ``confidence_missing`` so the matcher can
+    report a yes it cannot weigh against a threshold instead of inventing a value.
+    """
+    matched = bool(evaluation.get("matched", False))
+    try:
+        confidence = float(evaluation.get("confidence"))
+    except (TypeError, ValueError):
+        confidence = float("nan")
+    if confidence != confidence:  # missing, non-numeric or NaN
+        evaluation["confidence_missing"] = True
+        return matched, 0.0
+    return matched, max(0.0, min(1.0, confidence))
+
+
+def _post_with_temperature_fallback(evaluator, label: str, url: str, headers: Dict[str, str],
+                                    payload: Dict[str, Any], timeout: float):
+    """POST a chat request, dropping ``temperature`` for models that reject it.
+
+    Newer models accept only their default sampling settings and answer a custom
+    temperature with HTTP 400 (OpenAI: ``error.param == "temperature"``; Anthropic:
+    an ``invalid_request_error`` naming ``temperature``). The request is retried once
+    without the field, and the evaluator remembers the outcome so later calls do not
+    repeat the rejected request.
+
+    Returns:
+        ``(response, temperature)`` where temperature is the value the model
+        actually received, or None when the model's default was used.
+    """
+    if not getattr(evaluator, "_temperature_supported", True):
+        payload.pop("temperature", None)
+
+    response = evaluator.session.post(url, headers=headers, json=payload, timeout=timeout)
+
+    rejected = (
+        "temperature" in payload
+        and response.status_code == 400
+        and "temperature" in str(getattr(response, "text", "")).lower()
+    )
+    if rejected:
+        payload.pop("temperature")
+        response = evaluator.session.post(url, headers=headers, json=payload, timeout=timeout)
+        if response.status_code == 200:
+            # Only a successful retry proves temperature was the problem.
+            evaluator._temperature_supported = False
+            logger.warning(
+                f"[{label}] The model does not accept a custom temperature; "
+                "using its default sampling for this evaluator."
+            )
+
+    return response, payload.get("temperature")
+
+
 def _get_shared_session():
     """Lazy initialization of shared session - only creates when first needed (thread-safe)."""
     global _SHARED_SESSION

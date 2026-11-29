@@ -91,10 +91,12 @@ def evaluate(matcher, text, state, *, skip_llm=False, skip_decision=False, fast=
                         raise RuntimeError("evaluation_error")
                     progress.semantic_scores[name] = score
                 else:
-                    matched, confidence, details = matcher.llm_evaluator.evaluate_prompt(
-                        pattern.pattern, text, temperature=pattern.threshold)
-                    if isinstance(details, dict) and details.get("error"):
+                    verdict, confidence, details = matcher.llm_evaluator.evaluate_prompt(pattern.pattern, text)
+                    if (isinstance(details, dict) and details.get("error")) or pattern.lacks_confidence(verdict, details):
                         raise RuntimeError("evaluation_error")
+                    matched = pattern.is_match(verdict, confidence)
+                    if isinstance(details, dict):
+                        details = {**details, "threshold": pattern.threshold}
                     progress.llm_scores[name], progress.llm_details[name] = confidence, details
                 progress.values[ref] = Predicate.TRUE if matched else Predicate.FALSE
             except Exception:
