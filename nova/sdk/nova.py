@@ -49,7 +49,7 @@ class Nova:
                 "JB": {"action": "flag"},
             },
             llm_provider="anthropic",
-            llm_model="claude-3-sonnet-20240229"
+            llm_model="claude-opus-5-5"
         )
 
         result = nova.scan(user_prompt)

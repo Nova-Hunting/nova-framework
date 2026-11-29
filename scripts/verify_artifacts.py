@@ -35,6 +35,7 @@ SDIST_REQUIRED_FILES = {
     "scripts/verify_artifacts.py",
     "docs/decision.md",
     "docs/design/decision-section.md",
+    "examples/openai_example.py",
     "examples/decision/demo.py",
     "examples/decision/evaluate_quality.py",
     "examples/decision/compare_providers.py",

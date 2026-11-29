@@ -23,7 +23,7 @@ class AnthropicEvaluator(LLMEvaluator):
     Evaluates prompts using Claude models.
     """
 
-    def __init__(self, api_key: Optional[str] = None, model: str = "claude-3-sonnet-20240229"):
+    def __init__(self, api_key: Optional[str] = None, model: str = "claude-opus-5-5"):
         """
         Initialize the Claude LLM evaluator.
 
