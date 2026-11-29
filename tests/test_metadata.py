@@ -20,8 +20,10 @@ def test_release_docs_reference_current_version():
     assert "OPENROUTER_HTTP_REFERER" in changelog
     assert "OPENROUTER_APP_TITLE" in changelog
     assert "optional `transformers` or `torch` packages" in changelog
-    assert "optional app attribution headers" in release_notes
-    assert "optional `transformers` or `torch` packages" in release_notes
+    # Release notes describe the current release only; earlier highlights live in the changelog.
+    assert f"The public package version is `{__version__}`" in release_notes
+    assert "## Known limitations" in release_notes
+    assert "CHANGELOG.md" in release_notes
 
 
 def test_tooling_dependencies_are_not_runtime_requirements():

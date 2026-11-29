@@ -1,9 +1,9 @@
 # NOVA Framework Changelog
 
-## [Unreleased]
+## [0.4.0] - 2026-11-29
 
 ### Security
-- Raised `sentence-transformers` to `~=5.6.0` to exclude versions affected by PYSEC-2026-4164 (CVE-2026-68770).
+- The optional semantic extra no longer resolves `sentence-transformers` versions affected by PYSEC-2026-4164 (CVE-2026-68770), which was fixed in 5.6.0; the extra now requires `~=6.0.1`.
 
 ### Dependencies
 - Updated the optional semantic stack to `sentence-transformers~=6.0.1` and `transformers~=5.17.0`.
@@ -18,7 +18,6 @@
 - Runnable examples in `examples/decision/` (rules, fixture demo, quality and provider-comparison harnesses), referenced from the guides.
 
 ### Changed
-- The number on a quoted `llm:` pattern, as in `$check = "prompt" (0.7)`, is now the confidence threshold the documentation describes: the pattern matches only when the LLM answers yes with at least that confidence. Until now the value was sent to the model as its temperature and the reported confidence was never checked, so any yes matched. Rules can stop matching where the model answers yes below the stated threshold; lower the number to keep the previous behaviour, and `(0.0)` accepts any yes. A yes that comes without a usable confidence fails closed with a warning unless the threshold is `0.0`; reported confidences are clamped to 0-1 on every provider. A pattern without a number uses `0.6`, for rules parsed from `.nov` files and for `LLMPattern` objects built in code (previously `0.1`).
 - LLM checks are evaluated at a fixed low temperature (`0.1`) instead of the rule's number, so verdicts no longer become more random as a threshold is raised.
 - For rule files without typed questions, the CLI's verbose output shows each LLM verdict and confidence next to the rule's threshold.
 - Rule parsing supports nested typed declarations while preserving existing quoted LLM syntax.
@@ -26,6 +25,7 @@
 - Policy and global `on_block`/`on_flag` callbacks run after the scan result is final, and never for a scan that raises `NovaEvaluationError`.
 
 ### Breaking
+- The number on a quoted `llm:` pattern, as in `$check = "prompt" (0.7)`, is now the confidence threshold the documentation describes: the pattern matches only when the LLM answers yes with at least that confidence. Until now the value was sent to the model as its temperature and the reported confidence was never checked, so any yes matched. Rules can stop matching where the model answers yes below the stated threshold; lower the number to keep the previous behaviour, and `(0.0)` accepts any yes. A yes that comes without a usable confidence fails closed with a warning unless the threshold is `0.0`; reported confidences are clamped to 0-1 on every provider. A pattern without a number uses `0.6`, for rules parsed from `.nov` files and for `LLMPattern` objects built in code (previously `0.1`).
 - The `decision:`, `sys1:`, `jev:` and `detection:` sections are rejected with a message to move declarations under `llm:` and reference them as `llm.$name`. The Laya provider was removed; serve compatible models through Ollama instead.
 - `@nova.protect()` binds arguments by signature. Previously a missing argument skipped the scan and the scanner fell back to the first positional argument. Now a missing, `None` or non-string scan argument raises `NovaEvaluationError` (`missing_scan_text`) before the function runs, and a `param_name` that the function does not accept raises `NovaConfigError` at decoration time. Functions taking `**kwargs` are scanned through the keyword named by `param_name`.
 
