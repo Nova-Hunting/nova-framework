@@ -2,54 +2,86 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://docs.novahunting.ai/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/SDK/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/home/rules/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/home/why/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/quickstarts/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/quickstarts/installation/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/quickstarts/running/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.novahunting.ai/reference/configuration/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.novahunting.ai/reference/providers/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.novahunting.ai/reference/troubleshooting/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.novahunting.ai/reference/upgrading/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.novahunting.ai/rules/cookbook/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.novahunting.ai/rules/reference/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.novahunting.ai/rules/typed-questions/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.novahunting.ai/sdk/reference/</loc>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/usecases/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/usecases/anthropic/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/usecases/ollama/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/usecases/openai/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/usecases/openrouter/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
     <url>
          <loc>https://docs.novahunting.ai/usecases/overview/</loc>
-         <lastmod>2026-07-07</lastmod>
+         <lastmod>2026-11-29</lastmod>
     </url>
 </urlset>
