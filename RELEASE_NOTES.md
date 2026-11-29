@@ -1,8 +1,13 @@
-# Nova Hunting v0.4.0 Release Notes
+# Nova Hunting v0.4.1 Release Notes
 
-NOVA 0.4.0 adds typed decision-model questions to the `llm:` section, makes the number on an LLM pattern the confidence threshold the documentation describes, and restores LLM rules on provider models that reject a custom temperature. It contains breaking changes; read "Upgrading from 0.3.1" before deploying.
+NOVA 0.4.1 fixes rules that combine a semantic pattern and an LLM check. It follows 0.4.0, which added typed decision-model questions to the `llm:` section, made the number on an LLM pattern a real confidence threshold, and restored LLM rules on provider models that reject a custom temperature. 0.4.0 contains breaking changes; read "Upgrading from 0.3.1" before deploying.
 
-## Highlights
+## Fixed in 0.4.1
+- **Semantics joined to an LLM check with `and`.** A condition such as `semantics.$a and llm.$b`, or `(keywords.* or semantics.*) and llm.$c` when no keyword matched, evaluated neither pattern, so the rule could not match that way and gave no warning. Both are now evaluated. The bug was present in every earlier release.
+- **What to expect.** Rules of this shape can now match, and they call the embedding model and the LLM where they previously did nothing. Review them on sample prompts after upgrading.
+- Repeated scans are slightly faster, because the short-circuit analysis is cached.
+
+## Highlights of 0.4
 - **Typed questions in `llm:`.** `noul` (yes/no), `choice` (categories) and `score` (ordered levels) questions are answered by a decision model through OpenRouter Decisions or Ollama, and referenced in conditions as `llm.$name` next to the existing quoted checks. They are off by default; enable them with `--decision`, `decision_config={"enabled": True}` or `NOVA_DECISION_ENABLED=true`. See `docs/decision.md` and `examples/decision/`.
 - **Incomplete scans are reported, not hidden.** `ScanResult.evaluation_complete` and `ScanResult.incomplete_rules` show when a required typed check did not run. A typed check that ran and failed raises `NovaEvaluationError` carrying the partial result.
 - **LLM thresholds are enforced.** `$check = "prompt" (0.7)` now matches only when the model answers yes with at least 0.7 confidence. Earlier releases sent the number to the model as its temperature and never checked the confidence.
@@ -25,7 +30,7 @@ NOVA 0.4.0 adds typed decision-model questions to the `llm:` section, makes the 
 ## Compatibility
 - Existing keyword, semantic and quoted LLM rule syntax is unchanged. Detection semantics change only for LLM pattern thresholds, as described above.
 - Supported LLM providers: OpenAI, Anthropic, Azure OpenAI, Ollama, Groq and OpenRouter. Decision providers: OpenRouter Decisions and Ollama.
-- The public package version is `0.4.0`; `nova.__version__` and package metadata share a single source of truth in `nova/_version.py`.
+- The public package version is `0.4.1`; `nova.__version__` and package metadata share a single source of truth in `nova/_version.py`.
 - Supported Python versions are 3.10 and newer.
 
 ## Known limitations
