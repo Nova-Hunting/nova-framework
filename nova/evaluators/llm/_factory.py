@@ -43,7 +43,7 @@ def get_validated_evaluator(llm_type: str, model: Optional[str] = None, verbose:
     if llm_type.lower() == 'anthropic':
         api_key = os.environ.get("ANTHROPIC_API_KEY")
         if api_key:
-            selected_model = _select_model("anthropic", model, "claude-3-sonnet-20240229")
+            selected_model = _select_model("anthropic", model, "claude-opus-5-5")
             if verbose:
                 logger.info(f"✓ Using Anthropic evaluator with model: {selected_model}")
             return AnthropicEvaluator(api_key=api_key, model=selected_model)
@@ -81,7 +81,7 @@ def get_validated_evaluator(llm_type: str, model: Optional[str] = None, verbose:
     elif llm_type.lower() == 'groq':
         api_key = os.environ.get("GROQ_API_KEY")
         if api_key:
-            selected_model = _select_model("groq", model, "llama-3.3-70b-versatile")
+            selected_model = _select_model("groq", model, "openai/gpt-oss-120b")
             if verbose:
                 logger.info(f"✓ Using Groq evaluator with model: {selected_model}")
             return GroqEvaluator(api_key=api_key, model=selected_model, use_sdk=True)

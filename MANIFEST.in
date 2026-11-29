@@ -38,3 +38,4 @@ recursive-include tests *.py
 
 recursive-include docs *.md
 recursive-include examples/decision *.py *.nov *.md
+include examples/openai_example.py

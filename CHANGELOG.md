@@ -30,6 +30,8 @@
 - `@nova.protect()` binds arguments by signature. Previously a missing argument skipped the scan and the scanner fell back to the first positional argument. Now a missing, `None` or non-string scan argument raises `NovaEvaluationError` (`missing_scan_text`) before the function runs, and a `param_name` that the function does not accept raises `NovaConfigError` at decoration time. Functions taking `**kwargs` are scanned through the keyword named by `param_name`.
 
 ### Fixed
+- Replaced provider default models that no longer exist: Anthropic now defaults to `claude-opus-5-5` (was the retired `claude-3-sonnet-20240229`) and Groq to `openai/gpt-oss-120b` (was `llama-3.3-70b-versatile`). Override with `--model`, `llm_model=`, or the `ANTHROPIC_LLM_MODEL` / `GROQ_LLM_MODEL` environment variables.
+- Included `examples/openai_example.py` in the source distribution so the test that loads it can run from the archive.
 - OpenAI, Azure OpenAI, OpenRouter and Anthropic evaluators no longer fail every LLM check on models that accept only their default sampling settings. When a model rejects the temperature with HTTP 400, the request is retried once without it and the evaluator stops sending it. Previously these rules failed closed and never matched.
 - The Anthropic evaluator reads the verdict from the response's text blocks, so a leading thinking block is no longer parsed as an empty non-match, and a response with no text is reported as an evaluation error. Its output limit was raised from 200 to 1024 tokens for models that think before answering.
 - `@nova.protect()` scans default argument values and bound-method arguments, applies rules added after decoration, and respects `skip_decision`.

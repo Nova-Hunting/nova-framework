@@ -31,14 +31,14 @@ class GroqEvaluator(LLMEvaluator):
     Supports both SDK and REST API modes.
     """
 
-    def __init__(self, api_key: Optional[str] = None, model: str = "llama-3.3-70b-versatile",
+    def __init__(self, api_key: Optional[str] = None, model: str = "openai/gpt-oss-120b",
                  use_sdk: bool = True, reasoning_effort: str = "medium"):
         """
         Initialize the LLM evaluator with API credentials.
 
         Args:
             api_key: Groq API key (defaults to GROQ_API_KEY environment variable)
-            model: Groq model to use (defaults to llama-3.3-70b-versatile)
+            model: Groq model to use (defaults to openai/gpt-oss-120b)
                    For safety model use: "openai/gpt-oss-safeguard-20b"
             use_sdk: Use official Groq SDK (True) or raw requests (False)
             reasoning_effort: Reasoning effort for compatible models ("low", "medium", "high")
