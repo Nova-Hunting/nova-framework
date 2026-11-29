@@ -1907,9 +1907,9 @@
 <div class="language-yara highlight"><pre><span></span><code><span class="k">condition</span><span class="p">:</span>
 <span class="w">    </span>2<span class="w"> </span><span class="nb">of</span><span class="w"> </span><span class="n">keywords</span><span class="p">.</span><span class="nv">$exfil</span><span class="p">*</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="p">(</span><span class="n">semantics</span><span class="p">.*</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">llm</span><span class="p">.</span><span class="nv">$active_attack</span><span class="p">)</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Known issue: semantics and an LLM check joined by <code>and</code></p>
-<p>In NOVA 0.4.0, a condition that requires both a semantic pattern and an LLM check, such as <code>semantics.$a and llm.$b</code>, does not match. Use them as alternatives, as in the example above. See <a href="../../reference/troubleshooting/#it-needs-both-a-semantic-pattern-and-an-llm-check">Troubleshooting</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Fixed in 0.4.1: semantics and an LLM check joined by <code>and</code></p>
+<p>In NOVA 0.4.0 and earlier, a condition that requires both a semantic pattern and an LLM check, such as <code>semantics.$a and llm.$b</code>, did not match. Upgrade to 0.4.1 or later. See <a href="../../reference/troubleshooting/#it-needs-both-a-semantic-pattern-and-an-llm-check">Troubleshooting</a>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Name patterns in groups</p>

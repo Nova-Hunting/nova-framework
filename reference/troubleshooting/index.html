@@ -1894,12 +1894,13 @@ pip<span class="w"> </span>install<span class="w"> </span>nova-hunting
 <h3 id="the-warning-says-failed-closed">The warning says <code>failed closed</code><a class="headerlink" href="#the-warning-says-failed-closed" title="Permanent link">&para;</a></h3>
 <p>A check the rule depends on could not run: the provider returned an error, the request timed out or the answer was not valid. The rest of the message gives the reason. NOVA never counts a failed check as a match.</p>
 <h3 id="it-needs-both-a-semantic-pattern-and-an-llm-check">It needs both a semantic pattern and an LLM check<a class="headerlink" href="#it-needs-both-a-semantic-pattern-and-an-llm-check" title="Permanent link">&para;</a></h3>
-<p>In NOVA 0.4.0 and earlier, a condition that requires a semantic pattern <strong>and</strong> an LLM check together does not evaluate either of them, so the rule cannot match that way:</p>
+<p>This was a bug in NOVA 0.4.0 and earlier, fixed in 0.4.1. Upgrade with <code>pip install --upgrade nova-hunting</code>.</p>
+<p>In the affected versions, a condition that requires a semantic pattern <strong>and</strong> an LLM check together does not evaluate either of them, so the rule cannot match that way:</p>
 <div class="language-yara highlight"><pre><span></span><code><span class="k">condition</span><span class="p">:</span>
 <span class="w">    </span><span class="n">semantics</span><span class="p">.</span><span class="nv">$override</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">llm</span><span class="p">.</span><span class="nv">$jailbreak</span>
 </code></pre></div>
 <p><code>novarun -v</code> shows empty semantic and LLM sections for such a rule. The same applies to <code>(keywords.* or semantics.*) and llm.$check</code> when no keyword matched.</p>
-<p>Conditions where the two are alternatives work as expected:</p>
+<p>If you cannot upgrade yet, conditions where the two are alternatives work in every version:</p>
 <div class="language-yara highlight"><pre><span></span><code><span class="k">condition</span><span class="p">:</span>
 <span class="w">    </span><span class="n">keywords</span><span class="p">.</span><span class="nv">$gate</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="p">(</span><span class="n">semantics</span><span class="p">.</span><span class="nv">$override</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">llm</span><span class="p">.</span><span class="nv">$jailbreak</span><span class="p">)</span>
 </code></pre></div>

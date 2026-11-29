@@ -1262,6 +1262,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fixed-in-041" class="md-nav__link">
+    <span class="md-ellipsis">
+      Fixed in 0.4.1
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-is-new" class="md-nav__link">
     <span class="md-ellipsis">
       What is new
@@ -1389,6 +1398,15 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fixed-in-041" class="md-nav__link">
+    <span class="md-ellipsis">
+      Fixed in 0.4.1
+    </span>
+  </a>
   
 </li>
       
@@ -1560,6 +1578,9 @@ condition:
 </tbody>
 </table>
 <p><strong>What to do:</strong> the new Anthropic default is a larger model. For high-volume scanning, set a smaller one with <code>--model</code>, <code>llm_model</code> or <code>ANTHROPIC_LLM_MODEL</code>. See <a href="../providers/">Providers and models</a>.</p>
+<h2 id="fixed-in-041">Fixed in 0.4.1<a class="headerlink" href="#fixed-in-041" title="Permanent link">&para;</a></h2>
+<p>A condition that requires both a semantic pattern and an LLM check, such as <code>semantics.$a and llm.$b</code>, evaluated neither in 0.4.0 and earlier, so the rule could not match that way. Both are now evaluated.</p>
+<p><strong>What to do:</strong> install 0.4.1 or later. Rules of this shape can now match, and they call the embedding model and the LLM where they previously did nothing, so review them on sample prompts.</p>
 <h2 id="what-is-new">What is new<a class="headerlink" href="#what-is-new" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Typed questions.</strong> <code>noul</code>, <code>choice</code> and <code>score</code> questions in the <code>llm:</code> section, answered by a decision model through OpenRouter or Ollama. See <a href="../../rules/typed-questions/">Typed questions</a>.</li>
