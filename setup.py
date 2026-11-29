@@ -23,13 +23,13 @@ requirements = [
 
 semantic_requirements = [
     # Current safe semantic stack requires Python 3.10+, matching NOVA's runtime floor.
-    "sentence-transformers~=5.6.0; python_version >= '3.10'",
-    "transformers~=5.10.0; python_version >= '3.10'",
+    "sentence-transformers~=6.0.1; python_version >= '3.10'",
+    "transformers~=5.17.0; python_version >= '3.10'",
 ]
 
 test_requirements = [
-    "pytest~=9.0.3",
-    "pytest-asyncio~=1.3.0",
+    "pytest~=9.1.1",
+    "pytest-asyncio~=1.4.0",
     "pytest-cov~=7.1.0",
     "pyyaml~=6.0.3",
 ]
@@ -39,20 +39,20 @@ docs_requirements = [
     "mkdocs-material~=9.7.7",
     # Explicit floor: mkdocs-material alone allows pymdown-extensions >=10.2,
     # which includes versions vulnerable to CVE-2026-61632 (fixed in 11.0.0).
-    "pymdown-extensions~=11.0",
+    "pymdown-extensions~=12.0",
 ]
 
 lint_requirements = [
-    "ruff~=0.8.6",
+    "ruff~=0.16.8",
 ]
 
 security_requirements = [
-    "pip-audit~=2.10.0",
+    "pip-audit~=2.10.1",
 ]
 
 release_requirements = [
-    "build~=1.2.2",
-    "twine~=6.2.0",
+    "build~=1.6.1",
+    "twine~=7.0.0",
 ]
 
 setup(

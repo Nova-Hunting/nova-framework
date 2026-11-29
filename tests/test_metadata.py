@@ -246,7 +246,7 @@ def test_ci_workflow_covers_supported_versions_and_release_gates():
         step.get("run", "")
         for step in jobs["dependency-audit"]["steps"]
     )
-    assert 'python -m pip install "pip-audit~=2.10.0"' in audit_runs
+    assert 'python -m pip install "pip-audit~=2.10.1"' in audit_runs
     assert "python scripts/audit_dependencies.py" in audit_runs
     assert 'python -m pip install -e ".[security]"' not in audit_runs
     assert "python -m pip_audit --local" not in audit_runs
