@@ -1349,8 +1349,38 @@
 </div>
 <h2 id="new-in-04">New in 0.4<a class="headerlink" href="#new-in-04" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Typed questions.</strong> Ask a decision model a yes/no, category or graded question and get a structured answer. See <a href="rules/typed-questions/">Typed questions</a>.</li>
-<li><strong>LLM thresholds are enforced.</strong> <code>(0.7)</code> on an LLM pattern now means the model must answer yes with at least 0.7 confidence.</li>
+<li>
+<p><strong>Typed questions.</strong> Three new question types for the <code>llm:</code> section, answered by a decision model with a structured result. See <a href="rules/typed-questions/">Typed questions</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Asks for</th>
+<th>Example answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="rules/typed-questions/#noul-yes-or-no-as-a-probability"><code>noul</code></a></td>
+<td>Yes or no, as a probability</td>
+<td><code>0.99</code></td>
+</tr>
+<tr>
+<td><a href="rules/typed-questions/#choice-one-of-your-categories"><code>choice</code></a></td>
+<td>One of your own categories</td>
+<td><code>external_transfer</code></td>
+</tr>
+<tr>
+<td><a href="rules/typed-questions/#score-a-level-on-an-ordered-scale"><code>score</code></a></td>
+<td>A level on an ordered scale</td>
+<td><code>2.46</code> out of 3</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>LLM thresholds are enforced.</strong> <code>(0.7)</code> on an LLM pattern now means the model must answer yes with at least 0.7 confidence.</p>
+</li>
 <li><strong>Works with current models.</strong> LLM checks no longer fail on models that reject a custom temperature.</li>
 <li><strong>0.4.1 fix.</strong> Rules that require both a semantic pattern and an LLM check now match. Use 0.4.1 or later.</li>
 </ul>
