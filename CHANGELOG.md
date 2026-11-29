@@ -5,6 +5,11 @@
 ### Security
 - Raised `sentence-transformers` to `~=5.6.0` to exclude versions affected by PYSEC-2026-4164 (CVE-2026-68770).
 
+### Dependencies
+- Updated the optional semantic stack to `sentence-transformers~=6.0.1` and `transformers~=5.17.0`.
+- Updated development tooling: `pytest~=9.1.1`, `pytest-asyncio~=1.4.0`, `ruff~=0.16.8`, `pip-audit~=2.10.1`, `build~=1.6.1`, `twine~=7.0.0`, `pymdown-extensions~=12.0`, and a `setuptools>=84.0.0` build requirement. The ruff rule set is now pinned in `pyproject.toml` to the rules the gates already enforced, because newer ruff releases enable many more by default.
+- Updated CI actions: `actions/checkout@v7`, `actions/setup-python@v7`, `github/codeql-action@v4`.
+
 ### Added
 - Decision model questions (`noul`, `choice`, and `score`) under `llm:` through OpenRouter Decisions or Ollama, alongside fully supported quoted LLM checks.
 - Explicit typed-model activation, provider/model configuration, and caller-supplied context through the CLI and SDK.
