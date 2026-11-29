@@ -1,5 +1,14 @@
 # NOVA Framework Changelog
 
+## [0.4.1] - 2026-11-29
+
+### Fixed
+- Rules whose condition needs both a semantic pattern and an LLM check, such as `semantics.$a and llm.$b` or `(keywords.* or semantics.*) and llm.$c`, now evaluate both. When deciding whether semantics could still change the result, the engine assumed every LLM check was false, so it skipped the semantic patterns and then the LLM check as well. Such a rule could not match through its semantic patterns and reported no warning. This affected `novarun`, `NovaMatcher`, `NovaScanner` and the SDK in every earlier release. Rules of this shape now run the embedding model and, when a semantic pattern matches, the LLM check, so they can produce matches and model calls they did not produce before.
+- When the semantic extra is not installed, such a rule now reports that it requires semantic evaluation instead of silently not matching.
+
+### Changed
+- The analysis that decides whether semantic patterns can still change a rule's result is cached per condition and keyword outcome, which makes repeated scans faster.
+
 ## [0.4.0] - 2026-11-29
 
 ### Security

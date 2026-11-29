@@ -8,8 +8,9 @@ Description: Condition evaluator for Nova rules with improved error handling
 """
 
 import ast
+from functools import lru_cache
 from itertools import product
-from typing import Dict, Set
+from typing import Dict, Set, Tuple
 import re
 from nova.utils.logger import get_logger
 
@@ -458,21 +459,48 @@ def can_semantics_change_outcome(condition: str, keyword_matches: Dict[str, bool
     """
     Determine if semantic evaluation could change the rule's match outcome.
 
+    Semantics run before LLM checks, so the LLM results are not known yet. They
+    are treated as unknown, not as false: for "semantics.$a and llm.$b" the
+    semantic pattern matters because the LLM check may still come back true.
+
     Standalone variables that were not resolved by keywords are treated as
     possible semantic values so conditions such as "$semantic_flag" still work.
     """
+    try:
+        return _semantics_can_change(condition, tuple(sorted(keyword_matches.items())))
+    except TypeError:
+        # Unhashable or unorderable match values: analyse without the cache.
+        return _semantics_can_change.__wrapped__(condition, tuple(keyword_matches.items()))
+
+
+@lru_cache(maxsize=4096)
+def _semantics_can_change(condition: str, keyword_items: Tuple[Tuple[str, bool], ...]) -> bool:
+    """Cached analysis behind can_semantics_change_outcome; a pure function of its inputs."""
+    keyword_matches = dict(keyword_items)
     candidates = _candidate_section_variables(condition, "semantics", keyword_matches)
-    return _section_can_change_condition(
-        condition,
-        keyword_matches,
-        {},
-        {},
-        "semantics",
-        candidates,
-    )
+    if not candidates:
+        return False
+
+    llm_candidates = sorted(_candidate_section_variables(condition, "llm", keyword_matches) - candidates)
+
+    # Avoid exponential work for large conditions; evaluating is the safe choice.
+    if len(candidates) + len(llm_candidates) > 10:
+        return True
+
+    for llm_values in product((False, True), repeat=len(llm_candidates)):
+        if _section_can_change_condition(
+            condition,
+            keyword_matches,
+            {},
+            dict(zip(llm_candidates, llm_values)),
+            "semantics",
+            candidates,
+        ):
+            return True
+
+    return False
 
 
-# Fix for the invalid regex handling in the parser
 def validate_regex(pattern):
     """
     Validate that a regex pattern is valid.
