@@ -450,9 +450,20 @@ def print_result(result: Dict[str, Any], rule_path: str, prompt: str, verbose: b
                 
                 if 'llm_scores' in result:
                     print(f"\n{Fore.MAGENTA}LLM Confidence Scores:")
+                    llm_details = debug.get('all_llm_details', {})
                     for key, value in result['llm_scores'].items():
-                        score_color = Fore.GREEN if value >= 0.7 else Fore.YELLOW if value >= 0.5 else Fore.RED
-                        print(f"  {Fore.CYAN}{key}: {score_color}{value:.4f}")
+                        details = llm_details.get(key)
+                        threshold = details.get('threshold') if isinstance(details, dict) else None
+                        if threshold is None:
+                            score_color = Fore.GREEN if value >= 0.7 else Fore.YELLOW if value >= 0.5 else Fore.RED
+                            print(f"  {Fore.CYAN}{key}: {score_color}{value:.4f}")
+                        else:
+                            # A confident "no" also scores high, so colour by the outcome.
+                            score_color = Fore.GREEN if debug['all_llm_matches'].get(key) else Fore.YELLOW
+                            answer = details.get('matched')
+                            verdict = f"{'yes' if answer else 'no'} at " if isinstance(answer, bool) else ""
+                            print(f"  {Fore.CYAN}{key}: {score_color}{verdict}{value:.4f} "
+                                  f"{Fore.WHITE}(a yes needs {threshold:g})")
 
                 # Print LLM reasons in verbose mode
                 print_llm_reasons(result)

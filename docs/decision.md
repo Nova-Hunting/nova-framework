@@ -19,8 +19,9 @@ NOVA's existing `requests` dependency.
 The `llm:` section accepts both quoted LLM checks and typed `noul`, `choice`,
 and `score` questions. All use `llm.$name` references and participate in quantifiers
 such as `any of llm` and `all of llm`. Variable names must be unique across both forms.
-Quoted LLM checks retain their syntax, provider configuration and temperature
-semantics. Typed questions retain the Decision provider configuration, enablement,
+Quoted LLM checks retain their syntax and provider configuration. Their parenthesized
+value is a confidence threshold: the check matches when the LLM answers yes with at
+least that confidence. Typed questions retain the Decision provider configuration, enablement,
 context and result fields described below; moving their declarations does not change
 the provider API.
 
@@ -322,7 +323,8 @@ as a fixture result.
 The alpha route may change; the adapter and contract tests isolate it from the rule
 language. This branch adds no session reconstruction, arbitrary rule expressions,
 loops, automatic context capture, provider SDK dependency, or package publication.
-Existing `llm:` parenthesized values keep their temperature meaning.
+The parenthesized value on a quoted `llm:` check is a confidence threshold and is not
+sent to the model.
 
 
 ## Ollama provider

@@ -40,17 +40,32 @@ class SemanticPattern:
     threshold: float = 0.1  # Default threshold
 
 
+# Confidence an LLM "yes" needs when a quoted llm pattern gives no threshold.
+DEFAULT_LLM_THRESHOLD = 0.6
+
+
 @dataclass
 class LLMPattern:
     """
     Pattern for LLM-based evaluation.
-    
+
     Attributes:
         pattern: The prompt template for LLM evaluation
-        threshold: Model temperature (0.0 to 1.0); the field name is retained for compatibility
+        threshold: The minimum confidence (0.0 to 1.0) the LLM must report with a
+            positive verdict for the pattern to match. It is not sent to the model.
     """
     pattern: str
-    threshold: float = 0.1  # Default model temperature
+    threshold: float = DEFAULT_LLM_THRESHOLD
+
+    def is_match(self, matched: bool, confidence: float) -> bool:
+        """Whether an LLM verdict satisfies this pattern: a yes at or above the threshold."""
+        return bool(matched) and confidence >= self.threshold
+
+    def lacks_confidence(self, matched: bool, details) -> bool:
+        """True for a yes that cannot be weighed: the evaluator flagged that the model
+        reported no usable confidence, and this pattern has a threshold to meet."""
+        return (bool(matched) and self.threshold > 0
+                and isinstance(details, dict) and bool(details.get("confidence_missing")))
 
 
 @dataclass

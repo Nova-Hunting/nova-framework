@@ -1,6 +1,6 @@
 // Illustrative thresholds: calibrate against your own labelled inputs.
 // All sections evaluate the scan text; this example needs no structured state.
-// The parenthesized value on a quoted llm check is temperature, not a probability threshold.
+// The parenthesized value on a quoted llm check is the confidence a yes answer needs to match.
 // Typed questions (noul/choice/score) and the quoted check share one llm: block.
 rule LayeredPromptRisk
 {

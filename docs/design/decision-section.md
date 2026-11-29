@@ -5,7 +5,7 @@ Baseline: 151 passing tests. Branch: `dev/jev-section`.
 
 Decision models evaluate `noul`, `choice`, and `score` questions under `llm:` and return typed answers. NOVA projects answers to predicates and combines them
 through the existing condition language. Typed evaluation is optional and disabled by default. Existing quoted LLM checks
-retain their syntax and temperature semantics.
+retain their syntax; their parenthesized value is a confidence threshold applied to the LLM's answer.
 
 ## Grammar
 

@@ -13,7 +13,10 @@
 - Runnable examples in `examples/decision/` (rules, fixture demo, quality and provider-comparison harnesses), referenced from the guides.
 
 ### Changed
-- Rule parsing supports nested typed declarations while preserving existing quoted LLM syntax and temperature semantics.
+- The number on a quoted `llm:` pattern, as in `$check = "prompt" (0.7)`, is now the confidence threshold the documentation describes: the pattern matches only when the LLM answers yes with at least that confidence. Until now the value was sent to the model as its temperature and the reported confidence was never checked, so any yes matched. Rules can stop matching where the model answers yes below the stated threshold; lower the number to keep the previous behaviour, and `(0.0)` accepts any yes. A yes that comes without a usable confidence fails closed with a warning unless the threshold is `0.0`; reported confidences are clamped to 0-1 on every provider. A pattern without a number uses `0.6`, for rules parsed from `.nov` files and for `LLMPattern` objects built in code (previously `0.1`).
+- LLM checks are evaluated at a fixed low temperature (`0.1`) instead of the rule's number, so verdicts no longer become more random as a threshold is raised.
+- For rule files without typed questions, the CLI's verbose output shows each LLM verdict and confidence next to the rule's threshold.
+- Rule parsing supports nested typed declarations while preserving existing quoted LLM syntax.
 - Rule files are read by one shared lexer. Across 281 real rule files, parses are unchanged except where a rule was malformed: an unclosed string or stray text outside a rule is now an error instead of being silently accepted. Files whose only content before the first rule is a comment header now load in the SDK.
 - Policy and global `on_block`/`on_flag` callbacks run after the scan result is final, and never for a scan that raises `NovaEvaluationError`.
 
@@ -22,6 +25,8 @@
 - `@nova.protect()` binds arguments by signature. Previously a missing argument skipped the scan and the scanner fell back to the first positional argument. Now a missing, `None` or non-string scan argument raises `NovaEvaluationError` (`missing_scan_text`) before the function runs, and a `param_name` that the function does not accept raises `NovaConfigError` at decoration time. Functions taking `**kwargs` are scanned through the keyword named by `param_name`.
 
 ### Fixed
+- OpenAI, Azure OpenAI, OpenRouter and Anthropic evaluators no longer fail every LLM check on models that accept only their default sampling settings. When a model rejects the temperature with HTTP 400, the request is retried once without it and the evaluator stops sending it. Previously these rules failed closed and never matched.
+- The Anthropic evaluator reads the verdict from the response's text blocks, so a leading thinking block is no longer parsed as an empty non-match, and a response with no text is reported as an evaluation error. Its output limit was raised from 200 to 1024 tokens for models that think before answering.
 - `@nova.protect()` scans default argument values and bound-method arguments, applies rules added after decoration, and respects `skip_decision`.
 - In the SDK, a malformed rule in a multi-rule file no longer hides its valid siblings when `ignore_invalid_rules=True`; the broken block is reported by number.
 

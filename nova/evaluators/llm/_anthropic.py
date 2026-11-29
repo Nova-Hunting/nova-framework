@@ -14,7 +14,7 @@ from typing import Dict, Optional, Tuple, Any, Union
 import requests
 
 from nova.evaluators.base import LLMEvaluator
-from nova.evaluators.llm._shared import _get_shared_session, logger
+from nova.evaluators.llm._shared import _get_shared_session, _post_with_temperature_fallback, _read_verdict, logger
 
 
 class AnthropicEvaluator(LLMEvaluator):
@@ -89,29 +89,37 @@ class AnthropicEvaluator(LLMEvaluator):
             )
 
             # Call the Anthropic API using the shared session
-            response = self.session.post(
+            response, applied_temperature = _post_with_temperature_fallback(
+                self,
+                "Anthropic",
                 self.base_url,
-                headers={
+                {
                     "x-api-key": self.api_key,
                     "anthropic-version": "2023-06-01",
                     "content-type": "application/json"
                 },
-                json={
+                {
                     "model": self.model,
                     "system": system_prompt,
                     "messages": [
                         {"role": "user", "content": user_prompt}
                     ],
-                    "temperature": temperature,  # Use the provided temperature
-                    "max_tokens": 200
+                    "temperature": temperature,
+                    # Models that think by default spend output tokens before the answer.
+                    "max_tokens": 1024
                 },
-                timeout=15  # Longer timeout for Anthropic API
+                15,  # Longer timeout for Anthropic API
             )
 
             # Process the response
             if response.status_code == 200:
                 result = response.json()
-                content = result.get("content", [{}])[0].get("text", "{}")
+                # The verdict is in the text blocks; a thinking block may come first.
+                content = "".join(
+                    block.get("text", "")
+                    for block in result.get("content", [])
+                    if isinstance(block, dict) and block.get("type", "text") == "text"
+                )
 
                 # Parse the JSON response
                 try:
@@ -122,18 +130,21 @@ class AnthropicEvaluator(LLMEvaluator):
                     if json_start >= 0 and json_end > json_start:
                         json_content = content[json_start:json_end]
                         evaluation = json.loads(json_content)
-                        matched = bool(evaluation.get("matched", False))
-                        confidence = max(0.0, min(1.0, float(evaluation.get("confidence", 0.0))))
+                        matched, confidence = _read_verdict(evaluation)
 
                         # Add additional info to the result
                         evaluation["model"] = self.model
                         evaluation["api_status"] = "success"
                         evaluation["evaluator_type"] = "anthropic"
-                        evaluation["temperature"] = temperature  # Include the temperature used
+                        evaluation["temperature"] = applied_temperature  # None when the model's default was used
 
                         return matched, confidence, evaluation
                     else:
-                        return False, 0.0, {"error": "No JSON found in response", "raw_content": content}
+                        return False, 0.0, {
+                            "error": "No JSON found in response",
+                            "raw_content": content,
+                            "stop_reason": result.get("stop_reason"),
+                        }
                 except json.JSONDecodeError as e:
                     logger.error("[Anthropic] Failed to parse Claude response as JSON.")
                     logger.error(f"[Anthropic] JSON error: {e}")

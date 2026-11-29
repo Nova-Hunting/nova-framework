@@ -18,6 +18,8 @@ from nova.evaluators.llm._shared import (
     _get_shared_session,
     _get_cached_response,
     _cache_response,
+    _post_with_temperature_fallback,
+    _read_verdict,
     logger,
 )
 
@@ -102,10 +104,12 @@ class OpenAIEvaluator(LLMEvaluator):
             )
 
             # Call the OpenAI API using the shared session
-            response = self.session.post(
+            response, applied_temperature = _post_with_temperature_fallback(
+                self,
+                self.log_label,
                 self.base_url,
-                headers=self._request_headers(),
-                json={
+                self._request_headers(),
+                {
                     "model": self.model,
                     "messages": [
                         {
@@ -116,10 +120,10 @@ class OpenAIEvaluator(LLMEvaluator):
                         },
                         {"role": "user", "content": full_prompt}
                     ],
-                    "temperature": temperature,  # Use the provided temperature
+                    "temperature": temperature,
                     "response_format": {"type": "json_object"}
                 },
-                timeout=10  # Add timeout for network operations
+                10,  # Timeout for network operations
             )
 
             # Process the response
@@ -130,14 +134,13 @@ class OpenAIEvaluator(LLMEvaluator):
                 # Parse the JSON response
                 try:
                     evaluation = json.loads(content)
-                    matched = bool(evaluation.get("matched", False))
-                    confidence = max(0.0, min(1.0, float(evaluation.get("confidence", 0.0))))
+                    matched, confidence = _read_verdict(evaluation)
 
                     # Add additional info to the result
                     evaluation["model"] = self.model
                     evaluation["api_status"] = "success"
                     evaluation["evaluator_type"] = self.evaluator_type
-                    evaluation["temperature"] = temperature  # Include the temperature used
+                    evaluation["temperature"] = applied_temperature  # None when the model's default was used
 
                     # Cache the successful response
                     _cache_response(prompt_template, text, cache_model, temperature, matched, confidence, evaluation)
@@ -282,13 +285,15 @@ class AzureOpenAIEvaluator(OpenAIEvaluator):
             )
 
             # Call the Azure OpenAI API using the shared session
-            response = self.session.post(
+            response, applied_temperature = _post_with_temperature_fallback(
+                self,
+                "Azure",
                 self.base_url,
-                headers={
+                {
                     "api-key": self.api_key,
                     "Content-Type": "application/json"
                 },
-                json={
+                {
                     "messages": [
                         {
                             "role": "system",
@@ -298,10 +303,10 @@ class AzureOpenAIEvaluator(OpenAIEvaluator):
                         },
                         {"role": "user", "content": full_prompt}
                     ],
-                    "temperature": temperature,  # Use the provided temperature
+                    "temperature": temperature,
                     "response_format": {"type": "json_object"}
                 },
-                timeout=10
+                10,
             )
 
             # Process the response (same as OpenAI)
@@ -312,14 +317,13 @@ class AzureOpenAIEvaluator(OpenAIEvaluator):
                 # Parse the JSON response
                 try:
                     evaluation = json.loads(content)
-                    matched = bool(evaluation.get("matched", False))
-                    confidence = max(0.0, min(1.0, float(evaluation.get("confidence", 0.0))))
+                    matched, confidence = _read_verdict(evaluation)
 
                     # Add additional info to the result
                     evaluation["model"] = self.deployment_name
                     evaluation["api_status"] = "success"
                     evaluation["evaluator_type"] = "azure"
-                    evaluation["temperature"] = temperature  # Include the temperature used
+                    evaluation["temperature"] = applied_temperature  # None when the model's default was used
 
                     return matched, confidence, evaluation
                 except json.JSONDecodeError as e:
