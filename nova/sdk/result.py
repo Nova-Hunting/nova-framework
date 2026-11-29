@@ -10,6 +10,9 @@ from typing import Dict, List, Optional, Any
 from .policy import Action
 
 
+_SEVERITY_ORDER = {"low": 1, "medium": 2, "high": 3, "critical": 4}
+
+
 @dataclass
 class RuleMatch:
     """Details about a single matched rule."""
@@ -24,6 +27,7 @@ class RuleMatch:
     semantic_scores: Dict[str, float] = field(default_factory=dict)
     llm_scores: Dict[str, float] = field(default_factory=dict)
     matched_patterns: List[str] = field(default_factory=list)
+    matching_decision: Dict[str, bool] = field(default_factory=dict)
 
 
 @dataclass
@@ -53,6 +57,12 @@ class ScanResult:
     redactions: List[Dict[str, Any]] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
     rule_warnings: Dict[str, List[str]] = field(default_factory=dict)
+    decision_results: Dict[str, Any] = field(default_factory=dict)
+    decision_batches: Dict[str, Any] = field(default_factory=dict)
+    evaluation_complete: bool = True
+    # Rules whose outcome stayed unknown, mapped to "ref: reason" entries
+    # (for example "llm.$scope: disabled"). Non-empty means evaluation_complete is False.
+    incomplete_rules: Dict[str, List[str]] = field(default_factory=dict)
 
     @property
     def blocked(self) -> bool:
@@ -71,25 +81,25 @@ class ScanResult:
 
     @property
     def allowed(self) -> bool:
-        """Returns True if no blocking actions were triggered."""
-        return not self.blocked
+        """Returns True if evaluation is complete and no blocking actions were triggered."""
+        return self.evaluation_complete and not self.blocked
 
     @property
     def clean(self) -> bool:
-        """Returns True if no rules matched at all."""
-        return len(self.matches) == 0
+        """Returns True if evaluation is complete and no rules matched."""
+        return self.evaluation_complete and len(self.matches) == 0
 
     @property
     def highest_severity(self) -> Optional[str]:
         """Returns the highest severity level from all matches."""
-        severity_order = {"critical": 4, "high": 3, "medium": 2, "low": 1}
         max_severity = None
         max_score = 0
 
         for match in self.matches:
             sev = (match.severity or match.meta.get("severity", "")).lower()
-            if sev in severity_order and severity_order[sev] > max_score:
-                max_score = severity_order[sev]
+            score = _SEVERITY_ORDER.get(sev, 0)
+            if score > max_score:
+                max_score = score
                 max_severity = sev
 
         return max_severity
@@ -135,7 +145,7 @@ class ScanResult:
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert result to dictionary for serialization."""
-        return {
+        result = {
             "blocked": self.blocked,
             "flagged": self.flagged,
             "redacted": self.redacted,
@@ -167,6 +177,14 @@ class ScanResult:
             ],
             "redactions": self.redactions
         }
+        if self.decision_results or not self.evaluation_complete:
+            result.update(decision_results=self.decision_results, decision_batches=self.decision_batches,
+                          evaluation_complete=self.evaluation_complete,
+                          incomplete_rules=self.incomplete_rules)
+            for item, match in zip(result["matches"], self.matches):
+                if match.rule_name in self.decision_results:
+                    item["matching_decision"] = match.matching_decision
+        return result
 
     def __bool__(self) -> bool:
         """Returns True if any rules matched."""
@@ -190,8 +208,12 @@ class ScanResult:
             for warning in self.warnings:
                 print(f"  - {warning}")
 
-        if not self.matches:
+        if not self.evaluation_complete:
+            print("[NOVA DEBUG] Evaluation incomplete")
+        elif self.clean:
             print("[NOVA DEBUG] No matches - input is clean")
+
+        if not self.matches:
             return
 
         for i, match in enumerate(self.matches, 1):

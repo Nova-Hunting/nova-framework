@@ -22,7 +22,9 @@ Example:
 
     # Scan a prompt
     result = nova.scan(user_input)
-    if result.blocked:
+    if not result.evaluation_complete:
+        print(f"Evaluation incomplete: {result.incomplete_rules}")
+    elif result.blocked:
         print("Blocked!")
     else:
         clean_text = result.sanitized_text
@@ -46,6 +48,7 @@ from .policy import NovaPolicy, PolicyRule, Action
 from .redaction import Redactor, RedactionResult
 from .exceptions import (
     NovaSDKError,
+    NovaEvaluationError,
     NovaBlockedError,
     NovaConfigError,
     NovaRedactionError,
@@ -78,6 +81,8 @@ __all__ = [
 
     # Exceptions
     "NovaSDKError",
+    "NovaEvaluationError",
+    "DecisionConfig",
     "NovaBlockedError",
     "NovaConfigError",
     "NovaRedactionError",
@@ -90,3 +95,5 @@ __all__ = [
     "get_default_nova",
     "set_default_nova",
 ]
+
+from nova.evaluators.decision.config import DecisionConfig

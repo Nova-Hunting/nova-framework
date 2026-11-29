@@ -147,7 +147,9 @@ nova = Nova(
 
 result = nova.scan("user input here")
 
-if result.blocked:
+if not result.evaluation_complete:
+    print(f"Evaluation incomplete: {result.incomplete_rules}")
+elif result.blocked:
     print(f"Blocked by: {result.blocked_rules}")
 elif result.flagged:
     print(f"Flagged by: {result.flagged_rules}")
@@ -157,6 +159,12 @@ else:
 ```
 
 ### Method 2: Decorator Pattern (Recommended)
+
+`protect` scans the named argument, including its default value, against the rules
+loaded at call time. Set `param_name` when the argument is not named `prompt`; a
+`param_name` the function does not accept raises `NovaConfigError` at decoration time.
+Functions that take `**kwargs` are scanned through that keyword. A missing or
+non-string scan argument raises `NovaEvaluationError` before execution.
 
 ```python
 from nova.sdk import Nova, NovaBlockedError
@@ -198,8 +206,9 @@ result = nova.scan("some text")
 result.blocked        # True if any BLOCK action triggered
 result.flagged        # True if any FLAG action triggered
 result.redacted       # True if content was redacted
-result.allowed        # True if not blocked
-result.clean          # True if no rules matched at all
+result.allowed        # True if evaluation is complete and no BLOCK action triggered
+result.clean          # True if evaluation is complete and no rules matched
+result.evaluation_complete  # False if required Decision checks are unresolved
 
 # Text
 result.original_text   # Original input
@@ -212,6 +221,7 @@ result.flagged_rules   # List of rule names that flagged
 result.highest_severity # "critical", "high", "medium", or "low"
 result.matches         # List of RuleMatch objects with full details
 result.has_warnings    # True if any rule had degraded evaluation
+result.incomplete_rules  # Unresolved checks grouped by rule name
 result.warnings        # Flat list of semantic/LLM evaluation warnings
 result.rule_warnings   # Warnings grouped by rule name
 ```
@@ -340,3 +350,23 @@ pytest tests/test_sdk.py -v
 # Run specific test
 pytest tests/test_sdk.py::TestNovaPolicy -v
 ```
+
+## Optional Decision evaluation
+
+Ollama uses the same rules and results through its `/v1/systemone` endpoint. Pass
+`decision_config={"enabled": True, "provider": "ollama", "model": "nimble"}`.
+Set `host` in that configuration or `OLLAMA_HOST` to select your server. No Ollama
+Python SDK or local ML dependency is needed. See the
+[Ollama provider guide](../../docs/decision.md#ollama-provider).
+
+Pass `decision_config={"enabled": True}` to `Nova` to enable OpenRouter Decisions, and
+pass explicit context with `scan(text, decision_state=context)`. `scan_async` supports
+the same options. `skip_llm=True` skips all LLM checks, including typed questions;
+`skip_decision=True` skips only typed questions.
+
+Inspect `result.decision_results` for all typed answers and `result.decision_batches` for
+request metadata. Catch `NovaEvaluationError` for required checks that ran and
+failed; its `partial_result` preserves definite findings but cannot report allowed
+or clean. Checks that were not run (Decision disabled or skipped) do not raise: the
+rule appears in `result.incomplete_rules` and `allowed`/`clean` are False. Protection decorators accept `decision_state_factory` and never execute after
+an unresolved required check. See the [full guide](../../docs/decision.md).
