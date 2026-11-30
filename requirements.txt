@@ -6,17 +6,17 @@ requests~=2.34.2
 colorama~=0.4.6
 
 # Optional semantic model stack (requires Python 3.10+)
-sentence-transformers~=6.0.1; python_version >= "3.10"
-transformers~=5.17.0; python_version >= "3.10"
+sentence-transformers~=6.3.0; python_version >= "3.10"
+transformers~=5.20.2; python_version >= "3.10"
 
 # Testing
-pytest~=9.1.1
-pytest-asyncio~=1.4.0
+pytest~=9.2.0
+pytest-asyncio~=1.5.0
 pytest-cov~=7.1.0
-pyyaml~=6.0.3
+pyyaml~=6.0.4
 
 # Static checks
-ruff~=0.16.8
+ruff~=0.17.6
 
 # Security audit
 pip-audit~=2.10.1
@@ -28,4 +28,4 @@ twine~=7.0.0
 # Documentation (optional, for building docs locally)
 mkdocs~=1.6.1
 mkdocs-material~=9.7.7
-pymdown-extensions~=12.0
+pymdown-extensions~=12.3
